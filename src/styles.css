@@ -355,7 +355,7 @@ h1, h2, h3, h4, p { margin: 0; }
 
 
 .vis-eyes { padding: 0; background: #070404; }
-.vis-eyes canvas { display: block; width: 100%; height: 100%; }
+.vis-eyes canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .vis-query { display: flex; flex-direction: column; gap: 10px; align-items: stretch; justify-content: center; padding: 20px 26px; }
 .bubble { align-self: flex-start; max-width: 85%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: rgb(255 255 255 / 0.06); font-size: 13px; color: #d8d1c9; }
 .sql { align-self: flex-end; font-family: var(--mono); font-size: 11.5px; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: rgb(165 148 255 / 0.14); color: #cfc6ff; }
