@@ -16,7 +16,7 @@ npm run build    # fetches fresh data, type-checks, builds to dist/
 
 ## It updates itself
 
-Every build (every push to `main` on Render) runs `scripts/fetch-data.mjs` first:
+Every build (every push to `main`, built by Vercel) runs `scripts/fetch-data.mjs` first:
 
 - **Podcast episodes** come from the Hubhopper RSS feed. A new episode appears on the site, in the player and in the episode list after the next deploy, with no code change.
 - **GitHub activity** (language, stars, "updated 3d ago", the "More on GitHub" list) comes from the GitHub API.
@@ -33,7 +33,7 @@ After the normal build, `scripts/postbuild.mjs`:
 
 To check: `npm run build && npm run preview`, then view the page source.
 
-To refresh without code changes, trigger a manual deploy in Render (or push any commit).
+To refresh without code changes, redeploy from the Vercel dashboard (or push any commit).
 
 ## Common edits
 
