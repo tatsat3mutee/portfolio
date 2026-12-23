@@ -135,7 +135,7 @@ export function Footer({ updated }: { updated?: string }) {
         <div className="footer-row">
           <span suppressHydrationWarning>© {new Date().getFullYear()} Tatsat Pandey</span>
           <span>
-            <a href="/">Home</a> · <a href="/khwaab/">Khwaab-e-Surkhaab</a> · <a href={`mailto:${site.email}`}>Email</a>
+            <a href="/">Home</a> · <a href="/khwaab/">Khwaab-e-Surkhaab</a> · <a href="/eyes/">Ascii Eyes</a> · <a href={`mailto:${site.email}`}>Email</a>
           </span>
           {updated && <span className="mono">Updated {updated}</span>}
         </div>

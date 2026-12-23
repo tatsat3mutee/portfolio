@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import type { Visual } from '../data/site';
+import { EyesVisual } from './EyesVisual';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -158,5 +159,6 @@ export function ProjectVisual({ kind }: { kind: Visual }) {
     case 'pipeline': return <Pipeline />;
     case 'ledger': return <Ledger />;
     case 'query': return <Query />;
+    case 'eyes': return <EyesVisual />;
   }
 }

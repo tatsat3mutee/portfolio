@@ -2,7 +2,9 @@
 
 Personal site: GenAI engineering work and the Hindi poetry podcast **Khwaab-e-Surkhaab** (`/khwaab`).
 
-Built with React, Vite, [Motion](https://motion.dev) (animation) and [Lenis](https://lenis.darkroom.engineering) (smooth scroll). Output is static files in `dist/`, so it runs on Render, Caddy/EC2 or any static host.
+Built with React, Vite, [Motion](https://motion.dev) (animation) and [Lenis](https://lenis.darkroom.engineering) (smooth scroll). Output is static files in `dist/`, so it runs on Vercel (`vercel.json`), Render, Caddy/EC2 or any static host.
+
+**Ascii Eyes** (`/eyes`) is a self-contained page in `public/eyes/`: plain HTML, WebGL 2 and a small face finder, copied to `dist/` as is.
 
 ## Run locally
 

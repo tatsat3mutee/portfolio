@@ -115,6 +115,7 @@ const today = new Date().toISOString().slice(0, 10);
 const urls = [
   { loc: `${SITE}/`, lastmod: today, priority: '1.0' },
   { loc: `${SITE}/khwaab/`, lastmod: episodes[0]?.date.slice(0, 10) ?? today, priority: '0.9' },
+  { loc: `${SITE}/eyes/`, lastmod: today, priority: '0.6' },
   ...episodes.map((ep) => ({ loc: `${SITE}/khwaab/${ep.slug}/`, lastmod: ep.date.slice(0, 10), priority: '0.7' })),
 ];
 writeFileSync(

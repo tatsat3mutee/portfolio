@@ -243,7 +243,7 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
           </div>
           <div className="links">
             {p.live && <a className="link-pill" href={p.live} target="_blank" rel="noopener">{p.liveLabel && p.size !== 'sm' ? p.liveLabel : 'Live'} <Icons.arrowUpRight /></a>}
-            <a className="link-pill" href={repo?.url ?? `https://github.com/tatsat3mutee/${p.repo}`} target="_blank" rel="noopener" aria-label={`${p.name} source code on GitHub`}>
+            <a className="link-pill" href={p.code ?? repo?.url ?? `https://github.com/tatsat3mutee/${p.repo}`} target="_blank" rel="noopener" aria-label={`${p.name} source code on GitHub`}>
               <Icons.github /> Code
             </a>
           </div>

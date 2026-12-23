@@ -36,7 +36,7 @@ export const podcast = {
   ],
 };
 
-export type Visual = 'digest' | 'pipeline' | 'ledger' | 'query';
+export type Visual = 'digest' | 'pipeline' | 'ledger' | 'query' | 'eyes';
 
 export type Project = {
   repo: string; // GitHub repo name: live stars/language/last-updated come from it
@@ -47,6 +47,7 @@ export type Project = {
   visual: Visual;
   live?: string;
   liveLabel?: string;
+  code?: string; // where the Code button goes, when it isn't the repo's front page
   size: 'xl' | 'wide' | 'tall' | 'half' | 'sm';
   flip?: boolean; // wide cards: put the visual on the left
 };
@@ -111,6 +112,22 @@ export const projects: Project[] = [
     visual: 'query',
     size: 'wide',
     flip: true,
+  },
+  {
+    repo: 'portfolio',
+    name: 'Ascii Eyes',
+    tagline: 'Your face, a photo or a video, redrawn live in text characters.',
+    points: [
+      'Matches each character to the shape under it on the GPU, so lashes and lids keep real edges',
+      'Finds your eyes and keeps them in frame, from the camera, a selfie or a clip',
+      'Runs entirely in the browser: record a video, add a message, nothing is uploaded',
+    ],
+    stack: ['WebGL 2', 'GLSL', 'JavaScript', 'Face detection'],
+    visual: 'eyes',
+    live: '/eyes/',
+    liveLabel: 'Try it',
+    code: 'https://github.com/tatsat3mutee/portfolio/tree/main/public/eyes',
+    size: 'wide',
   },
 ];
 
