@@ -153,6 +153,57 @@ function Query() {
 
 
 
+/** AI Engineering Notebook: the question word looks back at the word that answers it. */
+function Attention() {
+  const reduce = useReducedMotion();
+  const words = ['key', 'red', 'door', 'blue', 'cup', 'green'];
+  const [q, setQ] = useState(1);
+  useEffect(() => {
+    if (reduce) return;
+    const t = setInterval(() => setQ((v) => (v + 1) % 3), 2600);
+    return () => clearInterval(t);
+  }, [reduce]);
+  const asked = words[q * 2];
+  const x = (i: number) => 42 + i * 76;
+  const y = 150;
+  const ask = x(6);
+  return (
+    <div className="vis vis-attn">
+      <svg viewBox="0 0 540 240" role="img" aria-label="A transformer looking back through a sentence to find the colour of an object">
+        <text x="270" y="30" textAnchor="middle" fill="#aaa29a" fontFamily="Geist Mono Variable, monospace" fontSize="13">
+          What colour is the {asked}?
+        </text>
+        {[0, 1, 2].map((i) => {
+          const from = x(i * 2 + 1);
+          const on = i === q;
+          return (
+            <motion.path
+              key={i}
+              d={`M${from} ${y - 20} C ${from} ${y - 118 + i * 22}, ${ask} ${y - 118 + i * 22}, ${ask} ${y - 20}`}
+              fill="none" strokeLinecap="round"
+              initial={false}
+              animate={{ stroke: on ? '#fc8b55' : 'rgba(255,255,255,0.14)', strokeWidth: on ? 6 : 1.5 }}
+              transition={{ duration: 0.5, ease }}
+            />
+          );
+        })}
+        {[...words, asked].map((w, i) => {
+          const hot = i === q * 2 + 1 || i === 6;
+          return (
+            <g key={i}>
+              <rect x={x(i) - 33} y={y - 18} width="66" height="36" rx="9" fill="#1d1b22" stroke={hot ? '#fdba96' : 'rgba(255,255,255,0.14)'} strokeWidth={hot ? 2 : 1} />
+              <text x={x(i)} y={y + 5} textAnchor="middle" fill={hot ? '#fff' : '#aaa29a'} fontFamily="Geist Variable, sans-serif" fontSize="15">{w}</text>
+            </g>
+          );
+        })}
+        <text x="270" y="212" textAnchor="middle" fill="#cfc8c0" fontFamily="Geist Variable, sans-serif" fontSize="15">
+          The model answers: <tspan fill="#fdba96" fontWeight="600">{words[q * 2 + 1]}</tspan>
+        </text>
+      </svg>
+    </div>
+  );
+}
+
 export function ProjectVisual({ kind }: { kind: Visual }) {
   switch (kind) {
     case 'digest': return <Digest />;
@@ -160,5 +211,6 @@ export function ProjectVisual({ kind }: { kind: Visual }) {
     case 'ledger': return <Ledger />;
     case 'query': return <Query />;
     case 'eyes': return <EyesVisual />;
+    case 'attention': return <Attention />;
   }
 }

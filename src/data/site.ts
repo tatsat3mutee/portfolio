@@ -36,7 +36,7 @@ export const podcast = {
   ],
 };
 
-export type Visual = 'digest' | 'pipeline' | 'ledger' | 'query' | 'eyes';
+export type Visual = 'digest' | 'pipeline' | 'ledger' | 'query' | 'eyes' | 'attention';
 
 export type Project = {
   repo: string; // GitHub repo name: live stars/language/last-updated come from it
@@ -100,6 +100,22 @@ export const projects: Project[] = [
     size: 'wide',
   },
   {
+    repo: 'ai-learning',
+    name: 'AI Engineering Notebook',
+    tagline: 'A free, hands-on AI course: from "what is a model?" to agents you can trust in production.',
+    points: [
+      '37 chapters on one path: machine learning, transformers, agents, evals, safety and running models',
+      '18 interactive labs, with Python that runs right in the browser',
+      'Pick chapters and send your team one link to follow, with no sign-up',
+    ],
+    stack: ['JavaScript', 'Interactive labs', 'Python in the browser', 'GitHub Pages'],
+    visual: 'attention',
+    live: 'https://tatsat3mutee.github.io/ai-learning/',
+    liveLabel: 'Start learning',
+    size: 'wide',
+    flip: true,
+  },
+  {
     repo: 'IntelliQuery',
     name: 'IntelliQuery AI',
     tagline: 'Ask questions of any dataset: RAG, natural language → SQL, ML and agents in one platform.',
@@ -111,7 +127,6 @@ export const projects: Project[] = [
     stack: ['Python', 'RAG', 'NL→SQL', 'Databricks', 'Agents'],
     visual: 'query',
     size: 'wide',
-    flip: true,
   },
   {
     repo: 'portfolio',
@@ -128,6 +143,7 @@ export const projects: Project[] = [
     liveLabel: 'Try it',
     code: 'https://github.com/tatsat3mutee/portfolio/tree/main/public/eyes',
     size: 'wide',
+    flip: true,
   },
 ];
 
