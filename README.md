@@ -4,6 +4,8 @@ Personal site: GenAI engineering work and the Hindi poetry podcast **Khwaab-e-Su
 
 Built with React, Vite, [Motion](https://motion.dev) (animation) and [Lenis](https://lenis.darkroom.engineering) (smooth scroll). Output is static files in `dist/`, so it runs on Vercel (`vercel.json`), Render, Caddy/EC2 or any static host.
 
+**Living Portrait** (`/portrait`) is a self-contained page in `public/portrait/`. `brain.js` there is built from `tools/portrait/brain.js` (esbuild bundle of TensorFlow.js wasm and mp4-muxer); the demo face is painted by `tools/portrait/art.py`.
+
 **Ascii Eyes** (`/eyes`) is a self-contained page in `public/eyes/`: plain HTML, WebGL 2 and a small face finder, copied to `dist/` as is.
 
 ## Run locally

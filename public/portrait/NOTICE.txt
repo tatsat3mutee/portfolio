@@ -1,0 +1,5 @@
+Living portrait uses these open components:
+- BlazeFace, Face Mesh and Selfie Segmentation models, Google MediaPipe, Apache License 2.0 (web versions from vladmandic/human-models, MIT)
+- TensorFlow.js, Apache License 2.0
+- mp4-muxer by Vanilagy, MIT
+- Unbounded and JetBrains Mono fonts, SIL Open Font License 1.1
