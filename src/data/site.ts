@@ -36,7 +36,7 @@ export const podcast = {
   ],
 };
 
-export type Visual = 'digest' | 'pipeline' | 'ledger' | 'query' | 'eyes' | 'attention';
+export type Visual = 'digest' | 'pipeline' | 'ledger' | 'query' | 'portrait' | 'attention';
 
 export type Project = {
   repo: string; // GitHub repo name: live stars/language/last-updated come from it
@@ -100,6 +100,23 @@ export const projects: Project[] = [
     size: 'wide',
   },
   {
+    repo: 'portfolio',
+    name: 'Living Portrait',
+    tagline: 'A photo becomes thousands of text characters that fly together, blink and move in the wind.',
+    points: [
+      'Every character is its own moving piece on the GPU, matched to the shape under it',
+      'On-device models cut out the person and find the eyes and hair, so lids blink and strands sway',
+      'Runs entirely in the browser: save a reel-size video, nothing is uploaded',
+    ],
+    stack: ['WebGL 2', 'GLSL', 'TensorFlow.js', 'WebCodecs'],
+    visual: 'portrait',
+    live: '/portrait/',
+    liveLabel: 'Try it',
+    code: 'https://github.com/tatsat3mutee/portfolio/tree/main/public/portrait',
+    size: 'wide',
+    flip: true,
+  },
+  {
     repo: 'ai-learning',
     name: 'AI Engineering Notebook',
     tagline: 'A free, hands-on AI course: from "what is a model?" to agents you can trust in production.',
@@ -113,7 +130,6 @@ export const projects: Project[] = [
     live: 'https://tatsat3mutee.github.io/ai-learning/',
     liveLabel: 'Start learning',
     size: 'wide',
-    flip: true,
   },
   {
     repo: 'IntelliQuery',
@@ -126,22 +142,6 @@ export const projects: Project[] = [
     ],
     stack: ['Python', 'RAG', 'NL→SQL', 'Databricks', 'Agents'],
     visual: 'query',
-    size: 'wide',
-  },
-  {
-    repo: 'portfolio',
-    name: 'Living Portrait',
-    tagline: 'A photo becomes thousands of text characters that fly together, blink and move in the wind.',
-    points: [
-      'Every character is its own moving piece on the GPU, matched to the shape under it',
-      'On-device models cut out the person and find the eyes and hair, so lids blink and strands sway',
-      'Runs entirely in the browser: save a reel-size video, nothing is uploaded',
-    ],
-    stack: ['WebGL 2', 'GLSL', 'TensorFlow.js', 'WebCodecs'],
-    visual: 'eyes',
-    live: '/portrait/',
-    liveLabel: 'Try it',
-    code: 'https://github.com/tatsat3mutee/portfolio/tree/main/public/portrait',
     size: 'wide',
     flip: true,
   },
