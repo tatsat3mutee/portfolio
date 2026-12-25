@@ -102,11 +102,11 @@ export const projects: Project[] = [
   {
     repo: 'portfolio',
     name: 'Living Portrait',
-    tagline: 'A photo becomes thousands of text characters that fly together, blink and move in the wind.',
+    tagline: 'Your photos become thousands of moving text characters, with butterflies, stars or fireworks around them.',
     points: [
       'Every character is its own moving piece on the GPU, matched to the shape under it',
       'On-device models cut out the person and find the eyes and hair, so lids blink and strands sway',
-      'Runs entirely in the browser: save a reel-size video, nothing is uploaded',
+      'Five styles, up to six photos, and a reel-size video to save; nothing is uploaded',
     ],
     stack: ['WebGL 2', 'GLSL', 'TensorFlow.js', 'WebCodecs'],
     visual: 'portrait',
