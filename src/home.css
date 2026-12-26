@@ -1,0 +1,120 @@
+/* Home page. One column, two sides: day (light, work first) and night (dark, poems first).
+   Night uses the same colours as /khwaab, so moving between them feels like one place. */
+html[data-mode='day'] {
+  --bg: #f4f6f9; --card: #fff; --card-2: #fff;
+  --line: rgb(23 22 28 / 0.1); --line-2: rgb(23 22 28 / 0.18);
+  --text: #17161c; --muted: #565863; --dim: #6b6d78;
+  --peach: #b03c12; --orange: #d9541e;
+  --accent: #b03c12; --go: #17161c; --go-text: #fff; --soft: rgb(23 22 28 / 0.05);
+  color-scheme: light;
+}
+html[data-mode='night'] { --accent: #fdba96; --go: #f4efe9; --go-text: #17161c; --soft: rgb(255 255 255 / 0.07); color-scheme: dark; }
+html[data-mode] { scroll-behavior: smooth; }
+html[data-mode] body { background: var(--bg); color: var(--text); transition: background-color 0.5s, color 0.5s; }
+
+.home { width: min(100% - 40px, 700px); margin-inline: auto; padding-block: 40px 96px; }
+.home h1, .home h2 { font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
+.home p { text-wrap: pretty; }
+.home .block > p, .home .lead, .show p { color: var(--muted); }
+.home .lead a, .home footer a:hover, .home .more:hover { text-decoration: underline; text-underline-offset: 4px; }
+.home .lead a { color: var(--text); text-decoration-color: var(--line-2); text-decoration-line: underline; }
+.home .lead a:hover { text-decoration-color: currentColor; }
+
+/* ---- intro ---- */
+.intro-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.who { font-weight: 600; font-size: 1.12rem; letter-spacing: -0.015em; }
+.intro nav { display: flex; gap: 18px; margin-top: 2px; }
+.intro nav a { color: var(--muted); padding-block: 8px; }
+.intro nav a:hover { color: var(--text); }
+.intro h1 { font-size: clamp(2.15rem, 7.4vw, 3.5rem); line-height: 1.08; margin-top: clamp(36px, 8vw, 60px); letter-spacing: -0.04em; }
+.lead { margin-top: 22px; font-size: 1.1rem; max-width: 36em; }
+.when { font: inherit; letter-spacing: inherit; color: inherit; text-decoration: underline dotted var(--dim); text-decoration-thickness: 3px; text-underline-offset: 0.16em; transition: color 0.4s; }
+.when:hover { color: var(--accent); }
+.when[aria-pressed='true'] { color: var(--accent); text-decoration-color: transparent; cursor: default; }
+.intro-links { display: flex; align-items: center; gap: 12px; margin-top: 24px; }
+.home .socials { display: flex; gap: 8px; margin: 0; justify-content: flex-start; }
+.home .icon-btn { width: 44px; height: 44px; border-color: var(--line); background: transparent; color: var(--muted); }
+.home .icon-btn:hover { color: var(--text); border-color: var(--line-2); background: var(--soft); }
+
+/* the sun sets and the moon rises around a point below the button */
+.sky { position: relative; width: 72px; height: 72px; overflow: hidden; border-radius: 50%; flex: none; background: #cfe6fb; transition: background-color 0.7s; }
+html[data-mode='night'] .sky { background: #1d1b33; }
+.sky-turn { position: absolute; inset: 0; transform-origin: 50% 150%; transition: transform 0.9s cubic-bezier(0.5, 0, 0.2, 1); }
+html[data-mode='night'] .sky-turn { transform: rotate(-90deg); }
+.sky svg { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; }
+.sun { fill: #ff8a3c; }
+.moon { fill: #f6e7c4; transform-origin: 50% 154px; transform: rotate(90deg); transform-box: view-box; }
+.sky .moon { transform-box: border-box; transform-origin: 50% calc(150% + 25px); }
+
+/* ---- blocks ---- */
+.block { margin-top: clamp(64px, 12vw, 96px); scroll-margin-top: 24px; }
+.block h2 { font-size: 1.5rem; line-height: 1.25; }
+.block > p { margin-top: 10px; }
+.more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 12px; color: var(--muted); }
+.more:hover { color: var(--text); }
+.more svg, .plain svg, .go svg { width: 16px; height: 16px; }
+.go, .plain { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 10px; font-weight: 500; font-size: 0.98rem; }
+.go { background: var(--go); color: var(--go-text); }
+.go:hover { background: var(--accent); }
+.plain { border: 1px solid var(--line-2); }
+.plain:hover { background: var(--soft); }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+/* ---- living portrait ---- */
+.banner { display: block; margin-top: 22px; border-radius: 16px; overflow: hidden; background: #04060c; color: #f4efe9; }
+.banner video { width: 100%; aspect-ratio: 1080 / 484; object-fit: cover; }
+.banner-text { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 14px 14px 18px; }
+.banner-text b, .banner-text b + span { display: block; line-height: 1.4; }
+.banner-text b { font-weight: 600; } .banner-text b + span { color: #b9b4c0; font-size: 0.95rem; }
+.banner .go { flex: none; background: #f4efe9; color: #17161c; } .banner:hover .go { background: #ffb48a; }
+
+/* ---- project rows ---- */
+.rows { list-style: none; margin: 14px 0 0; padding: 0; }
+.row { border-bottom: 1px solid var(--line); }
+.row h3 { margin: 0; font: inherit; }
+.row h3 button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 0; text-align: left; }
+.mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; flex: none; color: #fff; background: #d9541e; }
+.mark svg { width: 22px; height: 22px; } .mark svg, .chev { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mark[data-p='ledgerlm'] { background: #6d58d6; } .mark[data-p='mtech-teleco-multiagent-project'] { background: #0d7f78; } .mark[data-p='ai-learning'] { background: #2f6fd0; } .mark[data-p='IntelliQuery'] { background: #b53a68; }
+.row-text { flex: 1; min-width: 0; line-height: 1.4; }
+.row-text b { display: block; font-weight: 600; letter-spacing: -0.01em; } .row-text span { color: var(--muted); font-size: 0.98rem; }
+.chev { width: 20px; height: 20px; color: var(--dim); flex: none; transition: transform 0.3s var(--ease); }
+.row h3 button:hover .chev { color: var(--text); } .row.open .chev { transform: rotate(180deg); }
+.fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s var(--ease); }
+.row.open .fold { grid-template-rows: 1fr; }
+.fold > div { overflow: hidden; min-height: 0; }
+.fold-in { padding: 4px 0 26px 56px; }
+/* the pictures were drawn for dark, so they sit on a dark screen on both sides */
+.screen { position: relative; height: 266px; border-radius: 14px; overflow: hidden; background: #141318; color: #f4efe9;
+  --line: rgb(255 255 255 / 0.08); --text: #f4efe9; --muted: #aaa29a; --dim: #8f8881; --peach: #fdba96; --orange: #fc8b55; }
+.home .points { margin: 18px 0 0; padding: 0 0 0 18px; display: grid; gap: 6px; list-style: disc; color: var(--muted); }
+.home .points li { padding: 0; font-size: 1rem; } .home .points li::before { content: none; } .home .points li::marker { color: var(--accent); }
+.with { margin-top: 14px; font-size: 0.93rem; color: var(--dim); }
+@media (max-width: 560px) { .fold-in { padding-left: 0; } .screen { height: 262px; } }
+
+/* ---- poems ---- */
+.show { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
+.show img { width: 96px; height: 96px; border-radius: 14px; object-fit: cover; flex: none; background: var(--soft); }
+.home .verse { font-size: 1.6rem; line-height: 1.4; color: var(--text); margin-bottom: 2px; }
+.home .player { margin-top: 20px; border-radius: 16px; background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--line); }
+.home .player-info small { font-family: inherit; letter-spacing: 0; text-transform: none; font-size: 0.9rem; }
+.home .play-btn { background: var(--accent); color: var(--bg); box-shadow: none; }
+.home .play-btn.ghost { background: var(--soft); color: var(--text); } .home .play-btn.ghost:hover { background: var(--line-2); }
+.home .ep-list { margin-top: 12px; } .home .ep:hover, .home .ep.current, .home .ctrl:hover { background: var(--soft); }
+.home .platforms { margin-top: 16px; } .home .pf { background: transparent; border-color: var(--line-2); border-radius: 10px; min-height: 44px; } .home .pf:hover { background: var(--soft); border-color: var(--line-2); transform: none; }
+html[data-mode='day'] .scrub input::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--orange) var(--p, 0%), rgb(23 22 28 / 0.14) var(--p, 0%)); }
+html[data-mode='day'] .scrub input::-moz-range-track { background: linear-gradient(90deg, var(--orange) var(--p, 0%), rgb(23 22 28 / 0.14) var(--p, 0%)); }
+html[data-mode='day'] .mini { background: rgb(255 255 255 / 0.94); box-shadow: 0 14px 40px -16px rgb(23 22 28 / 0.4); }
+html[data-mode='day'] .mini .x:hover { background: rgb(23 22 28 / 0.07); }
+
+/* ---- about, footer ---- */
+.won { margin: 24px 0 0; } .won div { display: flex; justify-content: space-between; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.won dt { font-weight: 500; } .won dd { margin: 0; color: var(--dim); white-space: nowrap; }
+.home footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin-top: 88px; font-size: 0.93rem; color: var(--dim); }
+.home footer span { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: center; min-height: 44px; }
+.home footer a { padding-block: 10px; }
+@media (prefers-reduced-motion: reduce) { html[data-mode] { scroll-behavior: auto; } .sky-turn, .sky, .fold, .chev, html[data-mode] body { transition: none; } }
+
+.screen .vis-digest { gap: 8px; padding: 16px 20px; } .screen .story { padding: 9px 12px; }
+.home .player-info .ttl { color: var(--text); font-size: 1.25rem; }
+@media (max-width: 560px) { .banner video { aspect-ratio: 16 / 10; } }

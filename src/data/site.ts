@@ -42,6 +42,7 @@ export type Project = {
   repo: string; // GitHub repo name: live stars/language/last-updated come from it
   name: string;
   tagline: string;
+  short: string; // the one line shown on the home page
   points: string[];
   stack: string[];
   visual: Visual;
@@ -57,6 +58,7 @@ export const projects: Project[] = [
   {
     repo: 'devpulse',
     name: 'Diffbrief',
+    short: 'The engineering stories worth reading, every day',
     tagline: 'The engineering stories worth your time, every day.',
     points: [
       'Collects a few hundred fresh stories each morning from Hacker News, Lobsters and rising GitHub repos',
@@ -72,6 +74,7 @@ export const projects: Project[] = [
   {
     repo: 'ledgerlm',
     name: 'LedgerLM',
+    short: 'What your AI coding tools really cost',
     tagline: 'AI usage and cost tracking for Claude Code, Copilot, Codex and OpenCode.',
     points: [
       'A VS Code extension that reads the logs your AI tools already write',
@@ -86,7 +89,8 @@ export const projects: Project[] = [
   },
   {
     repo: 'mtech-teleco-multiagent-project',
-    name: 'Multi-Agent RAG for Billing RCA',
+    name: 'Billing RCA agents',
+    short: 'Agents that explain why a bill went wrong',
     tagline: 'M.Tech dissertation: agents that find why billing anomalies happen.',
     points: [
       'Detects anomalies, then a LangGraph team (Investigator → Reasoner → Critic → Reporter) explains the root cause',
@@ -101,6 +105,7 @@ export const projects: Project[] = [
   {
     repo: 'portfolio',
     name: 'Living Portrait',
+    short: 'Turn a photo into moving text',
     tagline: 'Your photos become thousands of moving text characters, with butterflies, stars or fireworks around them.',
     points: [
       'Every character is its own moving piece on the GPU, matched to the shape under it',
@@ -118,6 +123,7 @@ export const projects: Project[] = [
   {
     repo: 'ai-learning',
     name: 'AI Engineering Notebook',
+    short: 'A free, hands-on AI course',
     tagline: 'A free, hands-on AI course: from "what is a model?" to agents you can trust in production.',
     points: [
       '37 chapters on one path: machine learning, transformers, agents, evals, safety and running models',
@@ -133,6 +139,7 @@ export const projects: Project[] = [
   {
     repo: 'IntelliQuery',
     name: 'IntelliQuery AI',
+    short: 'Ask a dataset questions in plain English',
     tagline: 'Ask questions of any dataset: RAG, natural language → SQL, ML and agents in one platform.',
     points: [
       'Document Q&A over uploaded PDFs and text',

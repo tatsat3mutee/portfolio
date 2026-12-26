@@ -1,383 +1,204 @@
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
-import { useEffect, useRef, useState, type MouseEvent as RMouseEvent } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Icons } from '../lib/icons';
-import { ago, artwork, episodeCount, episodes, fmtTime, fmtYear, langColor, latest, repoByName } from '../lib/data';
-import { podcast, projects, recognitions, site, stack, type Project } from '../data/site';
+import { ago, artwork, episodeCount, episodes, fmtTime, repoByName } from '../lib/data';
+import { podcast, projects, recognitions, site, type Project } from '../data/site';
 import { FeaturedPlayer, PlayButton } from '../player/Player';
 import { usePlayer } from '../player/PlayerContext';
-import { Platforms, Reveal, ResumeButton, SocialLinks } from './common';
+import { Platforms, ResumeButton, SocialLinks } from './common';
 import { ProjectVisual } from './Visuals';
 
-const ease = [0.22, 1, 0.36, 1] as const;
+/* ---------------- Day and night ---------------- */
 
-/* ---------------- Hero ---------------- */
+export type Mode = 'day' | 'night';
 
-const ROTATE = ['AI agents', 'RAG systems', 'dev tools'];
-
-function RotatingWord() {
-  const reduce = useReducedMotion();
-  const [i, setI] = useState(0);
+/** The page has two sides. Day leads with the engineering, night leads with the poems.
+ *  index.html picks the side before first paint; this keeps React in step with it. */
+export function useMode(): [Mode, (m: Mode) => void] {
+  const [mode, setMode] = useState<Mode>('day');
   useEffect(() => {
-    if (reduce) return;
-    const t = setInterval(() => setI((v) => (v + 1) % ROTATE.length), 2600);
-    return () => clearInterval(t);
-  }, [reduce]);
-  return (
-    <span style={{ display: 'inline-grid', verticalAlign: 'bottom' }}>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={ROTATE[i]}
-          className="serif grad-text"
-          style={{ gridArea: '1 / 1' }}
-          initial={{ y: '0.6em', opacity: 0, filter: 'blur(8px)' }}
-          animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-          exit={{ y: '-0.6em', opacity: 0, filter: 'blur(8px)' }}
-          transition={{ duration: 0.6, ease }}
-        >
-          {ROTATE[i]}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
-
-const CODE: [string, string][][] = [
-  [['# multi-agent root-cause analysis', 'c']],
-  [['graph', ''], [' = ', ''], ['StateGraph', 'f'], ['(RCAState)', '']],
-  [['graph', ''], ['.add_node(', ''], ['"investigator"', 's'], [', investigate)', '']],
-  [['graph', ''], ['.add_node(', ''], ['"reasoner"', 's'], [', reason)', '']],
-  [['graph', ''], ['.add_node(', ''], ['"critic"', 's'], [', critique)', '']],
-  [['graph', ''], ['.add_conditional_edges(', ''], ['"critic"', 's'], [', refine)', '']],
-  [['app', ''], [' = graph.', ''], ['compile', 'f'], ['()', '']],
-  [['', '']],
-  [['>>> ', 'k'], ['app.invoke({', ''], ['"anomaly"', 's'], [': spike})', '']],
-];
-const CODE_LEN = CODE.reduce((n, l) => n + l.reduce((m, [t]) => m + t.length, 0) + 1, 0);
-
-function Terminal() {
-  const reduce = useReducedMotion();
-  // always start empty so the pre-rendered HTML matches; reduced-motion users get the full code at once
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (reduce) {
-      setN(CODE_LEN);
-      return;
+    if (document.documentElement.dataset.mode === 'night') setMode('night');
+  }, []);
+  const change = (m: Mode) => {
+    document.documentElement.dataset.mode = m;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', m === 'night' ? '#0c0b0e' : '#f4f6f9');
+    try {
+      localStorage.setItem('mode', m);
+    } catch {
+      /* private window: the choice just isn't remembered */
     }
-    let iv = 0;
-    const start = setTimeout(() => {
-      iv = window.setInterval(() => setN((v) => (v >= CODE_LEN + 260 ? 0 : v + 2)), 32);
-    }, 900);
-    return () => {
-      clearTimeout(start);
-      clearInterval(iv);
-    };
-  }, [reduce]);
-  let left = n;
-  return (
-    <pre aria-label="Code sample: a LangGraph multi-agent pipeline">
-      {CODE.map((line, li) => {
-        if (left <= 0) return null;
-        const parts = line.map(([t, c], pi) => {
-          const show = t.slice(0, Math.max(0, left));
-          left -= t.length;
-          return show ? <span key={pi} className={c}>{show}</span> : null;
-        });
-        left -= 1;
-        return <div key={li}>{parts}{left <= 0 && <span className="caret" />}{line[0][0] === '' && ' '}</div>;
-      })}
-      {left > 0 && <span className="caret" />}
-    </pre>
-  );
-}
-
-function NowPlayingCard() {
-  const p = usePlayer();
-  return (
-    <div className={`glass np${p.playing ? ' playing' : ''}`}>
-      <div className="np-art">
-        <span className="disc" />
-        <img src={artwork(200)} alt="Khwaab-e-Surkhaab cover art" width={74} height={74} />
-      </div>
-      <div className="np-meta">
-        <small>{p.playing ? 'Now playing' : 'New episode'}</small>
-        <b>{latest.title}</b>
-        <span>{podcast.name} · {fmtTime(latest.duration)}</span>
-      </div>
-      <PlayButton ep={latest} size="sm" />
-    </div>
-  );
-}
-
-export function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 60, damping: 20 });
-  const sy = useSpring(my, { stiffness: 60, damping: 20 });
-  const tX = useTransform(sx, (v) => v * 18);
-  const tY = useTransform(sy, (v) => v * 18);
-  const bX = useTransform(sx, (v) => v * -26);
-  const bY = useTransform(sy, (v) => v * -26);
-  const onMove = (e: RMouseEvent) => {
-    const r = ref.current!.getBoundingClientRect();
-    ref.current!.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    ref.current!.style.setProperty('--my', `${e.clientY - r.top}px`);
-    mx.set((e.clientX - r.left) / r.width - 0.5);
-    my.set((e.clientY - r.top) / r.height - 0.5);
+    setMode(m);
   };
-  const words = ['I', 'build'];
+  return [mode, change];
+}
+
+function Sky({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
+  const next = mode === 'day' ? 'night' : 'day';
   return (
-    <header className="hero" ref={ref} onMouseMove={onMove} id="top">
-      <div className="aurora" aria-hidden="true"><span className="a1" /><span className="a2" /><span className="a3" /></div>
-      <div className="dots" aria-hidden="true" />
-      <div className="spot" aria-hidden="true" />
-      <div className="wrap hero-grid">
-        <div>
-          <a href="#podcast" className="status rise" style={{ animationDelay: '0.05s' }}>
-            <span className="tag">New</span>
-            <span><b>{latest.title}</b> is out on {podcast.name}</span>
-            <Icons.arrowRight width={14} height={14} />
-          </a>
-          <h1>
-            {words.map((w, i) => (
-              <span key={w} className="word rise" style={{ animationDelay: `${0.08 + i * 0.05}s` }}>
-                {w}&nbsp;
-              </span>
-            ))}
-            <span className="word rise" style={{ animationDelay: '0.18s' }}>
-              <RotatingWord />
-            </span>{' '}
-            <span className="word rise" style={{ animationDelay: '0.23s' }}>
-              by&nbsp;day,
-            </span>{' '}
-            <span className="word rise" style={{ animationDelay: '0.28s' }}>
-              and&nbsp;write
-            </span>{' '}
-            <span className="word rise" style={{ animationDelay: '0.33s' }}>
-              <span className="serif grad-text">poetry</span>
-            </span>{' '}
-            <span className="word rise" style={{ animationDelay: '0.38s' }}>
-              by&nbsp;night.
-            </span>
-          </h1>
-          <p className="hero-hindi hindi rise" style={{ animationDelay: '0.5s' }}>
-            {podcast.taglineHindi}
-          </p>
-          <p className="hero-sub rise" style={{ animationDelay: '0.45s' }}>
-            I'm <strong>Tatsat Pandey</strong>, a {site.role} working on multi-agent systems, retrieval and
-            developer tooling. Off the clock I write and narrate Hindi poems on <strong>{podcast.name}</strong>.
-          </p>
-          <div className="hero-ctas rise" style={{ animationDelay: '0.55s' }}>
-            <a className="btn btn-primary" href="#work">See my work <Icons.arrowDown /></a>
-            <a className="btn btn-ghost" href="#podcast"><Icons.play /> Listen</a>
-            <ResumeButton />
-          </div>
-        </div>
-        <div className="hero-cards rise" style={{ animationDelay: '0.35s' }}>
-          <motion.div className="glass term" style={{ x: tX, y: tY }}>
-            <div className="term-bar"><i /><i /><i /><span>rca/agents.py</span></div>
-            <Terminal />
-          </motion.div>
-          <motion.div style={{ x: bX, y: bY }}>
-            <NowPlayingCard />
-          </motion.div>
-        </div>
-      </div>
-      <div className="scroll-cue" aria-hidden="true">SCROLL<i /></div>
-    </header>
+    <button className="sky" onClick={() => onChange(next)} aria-label={`Switch to ${next}`} title={`Switch to ${next}`}>
+      <span className="sky-turn">
+        <svg className="sun" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" /></svg>
+        <svg className="moon" viewBox="0 0 48 48" aria-hidden="true"><path d="M31 8.6A17 17 0 1 0 40.6 28 13.6 13.6 0 0 1 31 8.6Z" /></svg>
+      </span>
+    </button>
   );
 }
 
-/* ---------------- Marquee ---------------- */
+/* ---------------- Intro ---------------- */
 
-export function Marquee() {
-  const items = [...stack, ...stack];
+export function Intro({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
+  const word = (m: Mode, text: string) => (
+    <button className="when" aria-pressed={mode === m} onClick={() => onChange(m)}>{text}</button>
+  );
   return (
-    <div className="marquee" aria-label="Tools and technologies">
-      <div className="marquee-track">
-        {items.map((s, i) => <span key={i} aria-hidden={i >= stack.length}>{s}</span>)}
+    <header className="intro" id="top">
+      <div className="intro-top">
+        <div>
+          <p className="who">{site.name}</p>
+          <nav aria-label="Main">
+            <a href="#work">Work</a><a href="#podcast">Poetry</a><a href="#contact">Contact</a>
+          </nav>
+        </div>
+        <Sky mode={mode} onChange={onChange} />
       </div>
-    </div>
+      <h1>I build AI agents by {word('day', 'day')} and write poetry by {word('night', 'night')}.</h1>
+      <p className="lead">
+        I'm a {site.role} working on multi-agent systems, retrieval and tools for developers. When the laptop closes, I
+        write and narrate Hindi poems on <a href="/khwaab/">{podcast.name}</a>.
+      </p>
+      <div className="intro-links">
+        <SocialLinks />
+        <ResumeButton className="plain" />
+      </div>
+    </header>
   );
 }
 
 /* ---------------- Work ---------------- */
 
-function ProjectCard({ p, i }: { p: Project; i: number }) {
+const MARKS: Record<string, ReactNode> = {
+  devpulse: <path d="M5 6h14M5 12h14M5 18h8" />,
+  ledgerlm: <path d="M6 19V12M12 19V5M18 19v-9" />,
+  'mtech-teleco-multiagent-project': <><circle cx="6" cy="12" r="2.4" /><circle cx="18" cy="6" r="2.4" /><circle cx="18" cy="18" r="2.4" /><path d="m8.2 11 7.6-4M8.2 13l7.6 4" /></>,
+  'ai-learning': <path d="M12 7c-2-1.6-4.6-2-8-2v13c3.400 0 6 .4 8 2 2-1.600 4.600-2 8-2V5c-3.400 0-6 .4-8 2Zm0 0v13" />,
+  IntelliQuery: <><path d="M5 5h14v10h-8l-4 4v-4H5Z" /><path d="M9 10h6" /></>,
+};
+
+function Row({ p }: { p: Project }) {
+  const [open, setOpen] = useState(false);
+  // the picture is only built once the row has been opened
+  const [seen, setSeen] = useState(false);
   const repo = repoByName.get(p.repo.toLowerCase());
-  const ref = useRef<HTMLElement>(null);
-  const onMove = (e: RMouseEvent) => {
-    const r = ref.current!.getBoundingClientRect();
-    ref.current!.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    ref.current!.style.setProperty('--my', `${e.clientY - r.top}px`);
-  };
-  const big = p.size === 'xl' || p.size === 'wide' || p.size === 'tall';
+  const id = `p-${p.repo}`;
   return (
-    <motion.article
-      ref={ref}
-      onMouseMove={onMove}
-      className={`card ${p.size}${p.flip ? ' flip' : ''}`}
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.9, delay: (i % 3) * 0.08, ease }}
-    >
-      <div className="card-visual"><ProjectVisual kind={p.visual} /></div>
-      <div className="card-body">
-        <div className="card-top">
-          <h3>{p.name}</h3>
-          {p.live && p.size === 'xl' && <span className="badge-live"><i />Live</span>}
-        </div>
-        <p className="tagline">{p.tagline}</p>
-        {big && (
-          <ul className="points">
-            {p.points.map((pt) => <li key={pt}>{pt}</li>)}
-          </ul>
-        )}
-        <div className="chips">{p.stack.map((s) => <span className="chip" key={s}>{s}</span>)}</div>
-        <div className="card-foot">
-          <div className="meta">
-            {repo?.language && <span className="lang"><i style={{ background: langColor[repo.language] ?? 'var(--peach)' }} />{repo.language}</span>}
-            {repo && repo.stars > 0 && <span className="lang"><Icons.star width={12} height={12} />{repo.stars}</span>}
-            {repo && <span suppressHydrationWarning>updated {ago(repo.pushedAt)}</span>}
-          </div>
-          <div className="links">
-            {p.live && <a className="link-pill" href={p.live} target="_blank" rel="noopener">{p.liveLabel && p.size !== 'sm' ? p.liveLabel : 'Live'} <Icons.arrowUpRight /></a>}
-            <a className="link-pill" href={p.code ?? repo?.url ?? `https://github.com/tatsat3mutee/${p.repo}`} target="_blank" rel="noopener" aria-label={`${p.name} source code on GitHub`}>
-              <Icons.github /> Code
-            </a>
+    <li className={`row${open ? ' open' : ''}`}>
+      <h3>
+        <button aria-expanded={open} aria-controls={id} onClick={() => { setSeen(true); setOpen((v) => !v); }}>
+          <span className="mark" data-p={p.repo}><svg viewBox="0 0 24 24" aria-hidden="true">{MARKS[p.repo]}</svg></span>
+          <span className="row-text"><b>{p.name}</b><span>{p.short}</span></span>
+          <svg className="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+      </h3>
+      <div className="fold" id={id} role="region" aria-label={p.name} {...(open ? {} : { inert: '' as unknown as boolean })}>
+        <div>
+          <div className="fold-in">
+            <div className="screen">{seen && <ProjectVisual kind={p.visual} />}</div>
+            <ul className="points">{p.points.map((t) => <li key={t}>{t}</li>)}</ul>
+            <p className="with">
+              Made with {p.stack.join(', ')}
+              {repo && <span suppressHydrationWarning> · updated {ago(repo.pushedAt)}</span>}
+            </p>
+            <div className="acts">
+              {p.live && <a className="go" href={p.live} target="_blank" rel="noopener">{p.liveLabel ?? 'Open it'} <Icons.arrowUpRight /></a>}
+              <a className="plain" href={p.code ?? repo?.url ?? `https://github.com/tatsat3mutee/${p.repo}`} target="_blank" rel="noopener" aria-label={`${p.name}: code on GitHub`}><Icons.github /> Code</a>
+            </div>
           </div>
         </div>
       </div>
-    </motion.article>
+    </li>
+  );
+}
+
+/** The one moving thing on the page. It plays only while it is on screen. */
+function PortraitBanner() {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.25 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <a className="banner" href="/portrait/">
+      <video ref={ref} src="/portrait/wide.mp4" poster="/portrait/wide.jpg" muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
+      <span className="banner-text">
+        <span><b>Living Portrait</b><span>Turn your photo into moving text, right in the browser</span></span>
+        <span className="go">Try it</span>
+      </span>
+    </a>
   );
 }
 
 export function Work() {
   return (
-    <section className="section" id="work">
-      <div className="wrap">
-        <div className="section-head">
-          <Reveal>
-            <span className="label">01 · Selected work</span>
-            <h2 className="section-title">Things I've <span className="serif grad-text">built</span></h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="section-sub">Agents, retrieval and developer tools. Activity on each card is pulled live from GitHub on every deploy.</p>
-            <a className="link-pill" href="https://github.com/tatsat3mutee?tab=repositories" target="_blank" rel="noopener" style={{ marginTop: 16 }}>
-              <Icons.github /> All repositories <Icons.arrowUpRight />
-            </a>
-          </Reveal>
-        </div>
-        <div className="bento">
-          {projects.map((p, i) => <ProjectCard key={p.repo} p={p} i={i} />)}
-        </div>
-      </div>
+    <section className="block" id="work">
+      <h2>Things I've built</h2>
+      <PortraitBanner />
+      <ul className="rows">{projects.filter((p) => p.visual !== 'portrait').map((p) => <Row key={p.repo} p={p} />)}</ul>
+      <a className="more" href="https://github.com/tatsat3mutee?tab=repositories" target="_blank" rel="noopener">Everything else is on GitHub <Icons.arrowUpRight /></a>
     </section>
   );
 }
 
-/* ---------------- Podcast ---------------- */
+/* ---------------- Poems ---------------- */
 
-export function Podcast({ playerRef }: { playerRef: React.RefObject<HTMLDivElement> }) {
+export function Poems({ playerRef }: { playerRef: RefObject<HTMLDivElement> }) {
   const p = usePlayer();
   return (
-    <section className="section" id="podcast">
-      <div className="wrap">
-        <div className="section-head">
-          <Reveal>
-            <span className="label">02 · Poetry</span>
-            <h2 className="section-title">The other <span className="serif grad-text">half</span></h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="section-sub">Hindi poems, written and narrated by me, with a little music under the words. Press play and keep scrolling; the player follows you.</p>
-          </Reveal>
+    <section className="block" id="podcast">
+      <h2>Poems I've read aloud</h2>
+      <div className="show">
+        <img src={artwork(300)} alt="" width={96} height={96} loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
+        <div>
+          <p className="hindi verse" lang="hi">{podcast.taglineHindi}</p>
+          <p>{episodeCount}+ Hindi poems on {podcast.name}, written and narrated by me, with a little music under the words.</p>
         </div>
-        <Reveal>
-          <div className={`pod${p.playing ? ' playing' : ''}`}>
-            <div className="pod-grid">
-              <div className="pod-art">
-                <span className="disc" />
-                <img src={artwork(800)} alt="Khwaab-e-Surkhaab cover art" width={420} height={420} loading="lazy" />
-              </div>
-              <div ref={playerRef}>
-                <span className="label">Podcast · {episodeCount}+ episodes</span>
-                <h2 className="serif">{podcast.name}</h2>
-                <p className="hindi-title hindi">{podcast.hindi}</p>
-                <p className="tagline">{podcast.tagline}</p>
-                <FeaturedPlayer />
-                <ul className="ep-list">
-                  {episodes.slice(1, 4).map((ep) => (
-                    <li key={ep.slug} className={`ep${p.isCurrent(ep) ? ' current' : ''}`}>
-                      <PlayButton ep={ep} size="sm" ghost />
-                      <div className="ep-main">
-                        <b>{ep.title}</b>
-                        <span>{ep.number ? `Episode ${ep.number} · ` : ''}{fmtYear(ep.date)}</span>
-                      </div>
-                      <span className="ep-dur">{fmtTime(ep.duration)}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Platforms only={['spotify', 'youtube', 'apple', 'jiosaavn']} />
-                <a className="btn btn-glow" href="/khwaab/" style={{ marginTop: 22 }}>
-                  Open the show <Icons.arrowRight />
-                </a>
-              </div>
-            </div>
-          </div>
-        </Reveal>
       </div>
+      <div ref={playerRef}><FeaturedPlayer label="Newest poem" /></div>
+      <ul className="ep-list">
+        {episodes.slice(1, 4).map((ep) => (
+          <li key={ep.slug} className={`ep${p.isCurrent(ep) ? ' current' : ''}`}>
+            <PlayButton ep={ep} size="sm" ghost />
+            <div className="ep-main"><b>{ep.title}</b></div>
+            <span className="ep-dur">{fmtTime(ep.duration)}</span>
+          </li>
+        ))}
+      </ul>
+      <Platforms only={['spotify', 'youtube', 'apple', 'jiosaavn']} />
+      <a className="more" href="/khwaab/">All the poems <Icons.arrowRight /></a>
     </section>
   );
 }
 
-/* ---------------- About ---------------- */
+/* ---------------- About, recognition, contact ---------------- */
 
 export function About() {
   return (
-    <section className="section" id="about">
-      <div className="wrap">
-        <div className="about-grid">
-          <Reveal>
-            <span className="label">03 · About</span>
-            <p className="about-big" style={{ marginTop: 18 }}>
-              An engineer who <span className="serif grad-text">writes</span>, and a poet who <span className="serif grad-text">ships</span>.{' '}
-              <span className="dim">I like systems that explain themselves, and words that don't have to.</span>
-            </p>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div className="about-text">
-              <p>
-                I work on generative AI: multi-agent pipelines, retrieval that holds up in production, and tools that make
-                developers faster. My M.Tech dissertation built a team of agents that investigate telecom billing anomalies
-                and explain their root cause.
-              </p>
-              <p>
-                On the side I build things I want to use myself: a daily engineering digest that curates itself, and a VS Code
-                extension that shows exactly where your AI tokens go. And when the laptop closes, I write.
-              </p>
-            </div>
-            <div className="stats">
-              <div className="stat"><b>{projects.length}</b><span>featured builds</span></div>
-              <div className="stat"><b>{episodeCount}+</b><span>poetry episodes</span></div>
-              <div className="stat"><b>{recognitions.length}</b><span>recognitions at IBM</span></div>
-            </div>
-          </Reveal>
-        </div>
-        <ul className="awards">
-          {recognitions.map((r, i) => (
-            <Reveal as="li" key={r.title} delay={i * 0.08} className="award">
-              <span className="ic"><Icons.trophy /></span>
-              <div><b>{r.title}</b>{r.when && <span>{r.when}</span>}</div>
-            </Reveal>
-          ))}
-        </ul>
-      </div>
+    <section className="block" id="about">
+      <h2>A little about me</h2>
+      <p>
+        My M.Tech dissertation built a team of agents that investigate telecom billing anomalies and explain what caused
+        them. On the side I make things I want to use myself, like a digest that curates itself every morning. I like
+        systems that explain themselves, and words that don't have to.
+      </p>
+      <dl className="won">
+        {recognitions.map((r) => (
+          <div key={r.title}><dt>{r.title}</dt><dd>{r.when}</dd></div>
+        ))}
+      </dl>
     </section>
   );
 }
-
-/* ---------------- Contact ---------------- */
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
@@ -391,26 +212,12 @@ export function Contact() {
     }
   };
   return (
-    <section className="section contact" id="contact">
-      <div className="glow" aria-hidden="true" />
-      <div className="wrap">
-        <Reveal><span className="label">04 · Contact</span></Reveal>
-        <Reveal delay={0.05}>
-          <h2>Let's <span className="serif grad-text">talk.</span></h2>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <p>About agents, a tool you're building, or a poem that stayed with you. My inbox is open.</p>
-        </Reveal>
-        <Reveal delay={0.15}>
-          <div className="row">
-            <a className="btn btn-glow" href={`mailto:${site.email}`}><Icons.mail /> {site.email}</a>
-            <button className="btn btn-ghost" onClick={copy} aria-live="polite">
-              {copied ? <><Icons.check /> Copied</> : <><Icons.copy /> Copy email</>}
-            </button>
-            <ResumeButton />
-          </div>
-          <SocialLinks />
-        </Reveal>
+    <section className="block" id="contact">
+      <h2>Say hello</h2>
+      <p>Write to me about agents, a tool you're building, or a poem that stayed with you.</p>
+      <div className="acts">
+        <a className="go" href={`mailto:${site.email}`}>{site.email}</a>
+        <button className="plain" onClick={copy} aria-live="polite">{copied ? <><Icons.check /> Copied</> : <><Icons.copy /> Copy</>}</button>
       </div>
     </section>
   );
