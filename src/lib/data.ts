@@ -68,5 +68,7 @@ export const langColor: Record<string, string> = {
 
 declare global {
   const __HAS_RESUME__: boolean;
+  const __HAS_PORTRAIT__: boolean;
 }
 export const hasResume = __HAS_RESUME__;
+export const hasPortrait = __HAS_PORTRAIT__;

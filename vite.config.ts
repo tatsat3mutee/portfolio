@@ -13,6 +13,8 @@ export default defineConfig(({ isSsrBuild }) => ({
   define: {
     // Resume buttons show only when public/resume.pdf exists.
     __HAS_RESUME__: JSON.stringify(existsSync(resolve(__dirname, 'public/resume.pdf'))),
+    // The moving portrait in the top section shows only when this clip exists (made at /portrait/).
+    __HAS_PORTRAIT__: JSON.stringify(existsSync(resolve(__dirname, 'public/me/portrait.mp4'))),
   },
   build: isSsrBuild
     ? { outDir: 'dist-ssr', emptyOutDir: true }

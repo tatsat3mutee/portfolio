@@ -65,3 +65,5 @@ Static Site, branch `main`:
 - Publish directory: `dist`
 
 Old addresses (`/work`, `/projects`, `/research`) redirect to the new sections.
+
+**Optional files**: add `public/resume.pdf` and the Resume buttons appear; add `public/me/portrait.mp4` and `public/me/portrait.jpg` (made at `/portrait`) and your moving portrait appears in the top section.

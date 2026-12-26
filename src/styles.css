@@ -222,6 +222,12 @@ h1, h2, h3, h4, p { margin: 0; }
 .term-bar i:nth-child(2) { background: #febc2e; }
 .term-bar i:nth-child(3) { background: #28c840; }
 .term-bar span { margin-left: 8px; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+.term-bar button { padding: 5px 10px; margin: -5px 0; border-radius: 8px; font-family: var(--mono); font-size: 12px; color: var(--dim); transition: color 0.2s, background 0.2s; }
+.term-bar i + button { margin-left: 4px; }
+.term-bar button:hover { color: var(--text); }
+.term-bar button[aria-pressed='true'] { color: var(--text); background: rgb(255 255 255 / 0.08); }
+.term-body { height: 300px; background: rgb(0 0 0 / 0.25); }
+.term-body video { width: 100%; height: 100%; object-fit: cover; }
 .term pre { margin: 0; padding: 18px 20px 22px; font-family: var(--mono); font-size: 12.5px; line-height: 1.75; color: #d8d1c9; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 228px; }
 .term .k { color: var(--rose); } .term .s { color: var(--mint); } .term .f { color: var(--peach); } .term .c { color: var(--dim); }
 .caret { display: inline-block; width: 7px; height: 15px; background: var(--peach); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
@@ -316,6 +322,18 @@ h1, h2, h3, h4, p { margin: 0; }
 .link-pill svg { width: 14px; height: 14px; }
 .badge-live { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mint); }
 .badge-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 rgb(126 224 181 / 0.6); animation: ping 2s infinite; }
+/* phones: shorter cards, details open on tap */
+.more-btn { display: none; }
+@media (max-width: 759px) {
+  .card .card-visual, .card.xl .card-visual, .card.tall .card-visual { height: 190px; flex: none; }
+  .card-body { padding: 18px 18px 16px; gap: 10px; }
+  .more-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; align-self: flex-start; font-size: 0.95rem; font-weight: 500; color: var(--peach); }
+  .more-btn svg { transition: transform 0.3s var(--ease); } .more-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .card ul.points:not(.open), .card .chips:not(.open) { display: none; }
+  .card-foot { padding-top: 4px; }
+  .card .vis-digest { padding: 14px 18px; gap: 7px; } .card .vis-digest .story { padding: 8px 12px; } .card .vis-digest .story:nth-child(n + 5) { display: none; }
+  .card .vis-ledger { padding: 14px 18px; } .card .vis-ledger .bars { height: 84px; } .card .ledger-top { margin-bottom: 8px; } .card .ledger-top b { font-size: 1.3rem; } .card .legend { margin-top: 8px; }
+}
 @keyframes ping { 70% { box-shadow: 0 0 0 8px rgb(126 224 181 / 0); } 100% { box-shadow: 0 0 0 0 rgb(126 224 181 / 0); } }
 
 /* ============ Visuals inside cards ============ */

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import { useEffect, useRef, useState, type MouseEvent as RMouseEvent } from 'react';
 import { Icons } from '../lib/icons';
-import { ago, artwork, episodeCount, episodes, fmtTime, fmtYear, langColor, latest, repoByName } from '../lib/data';
+import { ago, artwork, episodeCount, episodes, fmtTime, fmtYear, hasPortrait, langColor, latest, repoByName } from '../lib/data';
 import { podcast, projects, recognitions, site, stack, type Project } from '../data/site';
 import { FeaturedPlayer, PlayButton } from '../player/Player';
 import { usePlayer } from '../player/PlayerContext';
@@ -90,6 +90,36 @@ function Terminal() {
   );
 }
 
+/** The window in the top section. With a portrait clip it has two tabs and turns by itself until someone picks one. */
+function HeroWindow() {
+  const reduce = useReducedMotion();
+  const [tab, setTab] = useState<'me' | 'code'>(hasPortrait ? 'me' : 'code');
+  const [picked, setPicked] = useState(false);
+  useEffect(() => {
+    if (!hasPortrait || picked || reduce) return;
+    const t = setTimeout(() => setTab((v) => (v === 'me' ? 'code' : 'me')), tab === 'me' ? 11600 : 15000);
+    return () => clearTimeout(t);
+  }, [tab, picked, reduce]);
+  const pick = (t: 'me' | 'code') => { setPicked(true); setTab(t); };
+  if (!hasPortrait) {
+    return <><div className="term-bar"><i /><i /><i /><span>rca/agents.py</span></div><Terminal /></>;
+  }
+  return (
+    <>
+      <div className="term-bar">
+        <i /><i /><i />
+        <button aria-pressed={tab === 'me'} onClick={() => pick('me')}>tatsat.txt</button>
+        <button aria-pressed={tab === 'code'} onClick={() => pick('code')}>agents.py</button>
+      </div>
+      <div className="term-body">
+        {tab === 'code' ? <Terminal /> : (
+          <video src="/me/portrait.mp4" poster="/me/portrait.jpg" autoPlay={!reduce} muted loop playsInline aria-label="Tatsat Pandey, drawn in moving text characters" />
+        )}
+      </div>
+    </>
+  );
+}
+
 function NowPlayingCard() {
   const p = usePlayer();
   return (
@@ -175,8 +205,7 @@ export function Hero() {
         </div>
         <div className="hero-cards rise" style={{ animationDelay: '0.35s' }}>
           <motion.div className="glass term" style={{ x: tX, y: tY }}>
-            <div className="term-bar"><i /><i /><i /><span>rca/agents.py</span></div>
-            <Terminal />
+            <HeroWindow />
           </motion.div>
           <motion.div style={{ x: bX, y: bY }}>
             <NowPlayingCard />
@@ -212,6 +241,7 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
     ref.current!.style.setProperty('--my', `${e.clientY - r.top}px`);
   };
   const big = p.size === 'xl' || p.size === 'wide' || p.size === 'tall';
+  const [more, setMore] = useState(false); // phones only: the details open on tap
   return (
     <motion.article
       ref={ref}
@@ -230,11 +260,16 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
         </div>
         <p className="tagline">{p.tagline}</p>
         {big && (
-          <ul className="points">
+          <button className="more-btn" aria-expanded={more} onClick={() => setMore((v) => !v)}>
+            {more ? 'Show less' : 'What it does'} <Icons.arrowDown width={14} height={14} />
+          </button>
+        )}
+        {big && (
+          <ul className={`points${more ? ' open' : ''}`}>
             {p.points.map((pt) => <li key={pt}>{pt}</li>)}
           </ul>
         )}
-        <div className="chips">{p.stack.map((s) => <span className="chip" key={s}>{s}</span>)}</div>
+        <div className={`chips${more ? ' open' : ''}`}>{p.stack.map((s) => <span className="chip" key={s}>{s}</span>)}</div>
         <div className="card-foot">
           <div className="meta">
             {repo?.language && <span className="lang"><i style={{ background: langColor[repo.language] ?? 'var(--peach)' }} />{repo.language}</span>}
