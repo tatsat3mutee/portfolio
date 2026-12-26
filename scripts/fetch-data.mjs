@@ -40,7 +40,9 @@ const toSeconds = (d = '') => {
 
 // "Kayi Sawal | By Tatsat Pandey | Episode 31" -> title, subtitle, number
 export function cleanTitle(raw) {
-  let number = null;
+  // older ones run it together: "Yeh Ehsaas, By Tatsat Pandey, Episode 23" or "Udaan , Ft. Tatsat Pandey , Ep-3"
+  let number = Number((raw.match(/\bep(?:isode)?[\s-]*(\d+)/i) || [])[1]) || null;
+  raw = raw.replace(/\s*,\s*(?:by|ft\.?)[\s-]*tatsat\s*pandey\b.*$/i, '').replace(/[\s,]+$/, '');
   const keep = [];
   for (let part of raw.split('|').map((p) => p.trim())) {
     const m = part.match(/episode\s*(\d+)/i);
@@ -54,14 +56,14 @@ export function cleanTitle(raw) {
   return { title: keep[0] || raw, subtitle: keep.slice(1).join(' · ') || null, number };
 }
 
-const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, '');
 
 export function parseFeed(xml, old) {
   const items = xml.split(/<item[\s>]/i).slice(1);
   const appleByTitle = new Map(old.episodes.map((e) => [e.title.toLowerCase(), e.appleUrl]));
   const eps = items
     .map((item) => {
-      const audio = (item.match(/<enclosure[^>]*url="([^"]+)"/i) || [])[1];
+      const audio = (item.match(/<enclosure[^>]*\surl=(["'])(.*?)\1/i) || [])[2]; // Hubhopper uses single quotes
       const { title, subtitle, number } = cleanTitle(tag(item, 'title'));
       const date = new Date(tag(item, 'pubDate'));
       return {
