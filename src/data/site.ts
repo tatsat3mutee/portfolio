@@ -61,12 +61,12 @@ export const projects: Project[] = [
     points: [
       'Collects a few hundred fresh stories each morning from Hacker News, Lobsters and rising GitHub repos',
       'An LLM scores and selects the best few for engineers building AI and large-scale systems',
-      'Ships itself: a scheduled GitHub Actions digest, an hourly security watch, and auto-deploys to EC2',
+      'Ships itself: a scheduled GitHub Actions digest, an hourly security watch, and automatic deploys',
     ],
-    stack: ['TypeScript', 'Bun', 'OpenRouter', 'GitHub Actions', 'Caddy'],
+    stack: ['TypeScript', 'Bun', 'OpenRouter', 'GitHub Actions', 'Vercel'],
     visual: 'digest',
-    live: 'https://diffbrief.tatsatpandey.com',
-    liveLabel: 'diffbrief.tatsatpandey.com',
+    live: 'https://diffbrief.vercel.app',
+    liveLabel: "Read today's brief",
     size: 'xl',
   },
   {
@@ -95,8 +95,7 @@ export const projects: Project[] = [
     ],
     stack: ['Python', 'LangGraph', 'ChromaDB', 'GraphRAG', 'LiteLLM'],
     visual: 'pipeline',
-    live: 'https://rca.tatsatpandey.com',
-    liveLabel: 'Live demo',
+    // the demo server (rca.tatsatpandey.com) is offline; add `live` back when it answers again
     size: 'wide',
   },
   {
